@@ -1,0 +1,45 @@
+import { Controller, Post, Body, HttpCode, HttpStatus, Param, Put, Get} from '@nestjs/common';
+import { UsuarioService } from './usuario.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { LoginUserDto } from './dto/login-user.dto';
+import { EnderecoService } from './endereco.service';
+
+@Controller('usuario') 
+@Controller('address')
+export class AddressController {
+  constructor(private readonly addressService: EnderecoService) {}
+
+  @Get(':cep')
+  async findByCep(@Param('cep') cep: string) {
+    return await this.addressService.findByCep(cep);
+  }
+}
+export class UsuarioController {
+  constructor(private readonly usuarioService: UsuarioService) {}
+
+  @Post() 
+  @HttpCode(HttpStatus.CREATED) 
+  async createUser(@Body() createUserDto: CreateUserDto) {
+    return this.usuarioService.createUser(createUserDto);
+  }
+
+  @Post('login') 
+  @HttpCode(HttpStatus.OK) 
+  async loginUser(@Body() loginUserDto: LoginUserDto) {
+    
+    const user = await this.usuarioService.realizarLogin(loginUserDto);
+    return { message: 'Login realizado com sucesso', user };
+  }
+
+  @Post('reset-senha/:email')
+  @HttpCode(HttpStatus.OK)
+  async perdirResetSenhaEmail(@Param() email: string){
+    return this.usuarioService.enviarEmailRedefinicaoSenha(email);
+  }
+
+  @Put('reset-senha/:token')
+  @HttpCode(HttpStatus.OK)
+  async atualizarSenhaViaResetSenha(@Param() token: string, novaSenha: string){
+    return this.usuarioService.redefinirSenha(token, novaSenha);
+  }
+}
